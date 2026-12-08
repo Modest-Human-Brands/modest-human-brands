@@ -26,7 +26,37 @@
 
 Modest Human Brands (MHB) is a unified creative operations platform orchestrating multi-tenant project management, secure document signing, client asset review galleries, omnichannel communication, and realtime streaming. Built as a full-stack Nuxt 4 application running on the Nitro server engine, it compiles natively into cross-platform desktop and mobile clients via Tauri 2 and provides native Model Context Protocol (MCP) server tooling.
 
-### Features
+## Table of Contents
+
+- [Features](#features)
+- [Visual Previews](#visual-previews)
+- [Architecture & Ecosystem](#architecture--ecosystem)
+- [Command-Line & Task Reference](#command-line--task-reference)
+  - [Package Scripts (`package.json`)](#package-scripts-packagejson)
+  - [Container Build Arguments (`Dockerfile`)](#container-build-arguments-dockerfile)
+- [Server API Reference](#server-api-reference)
+  - [1. System & Diagnostics](#1-system--diagnostics)
+  - [2. Waitlist & Ingestion](#2-waitlist--ingestion)
+  - [3. Authentication & Sessions](#3-authentication--sessions)
+  - [4. Organization, Users & Contacts](#4-organization-users--contacts)
+  - [5. Document & Signature Engine (`MDoc`)](#5-document--signature-engine-mdoc)
+  - [6. Media Drive & Asset Review (`MDrive`)](#6-media-drive--asset-review-mdrive)
+  - [7. Realtime Streaming & Collaboration](#7-realtime-streaming--collaboration)
+- [Shared Utilities & Types](#shared-utilities--types)
+- [Environment Configuration](#environment-configuration)
+- [Local Development & Setup](#local-development--setup)
+  - [Prerequisites](#prerequisites)
+  - [1. Clone & Install](#1-clone--install)
+  - [2. Configure Environment](#2-configure-environment)
+  - [3. Run Development Servers](#3-run-development-servers)
+  - [4. Quality & Testing](#4-quality--testing)
+  - [5. Production Compilation](#5-production-compilation)
+- [Release History](#release-history)
+- [License](#license)
+
+---
+
+## Features
 
 - ⚡ **Full-Stack Nuxt 4 & Nitro Architecture:** High-performance SSR, edge caching, static generation, and scheduled background resource synchronization powered by Bun.
 - 🖥️ **Cross-Platform Native Runtime:** First-class desktop (macOS Apple Silicon & Intel, Linux, Windows) and mobile (Android APK/AAB) compilation via Tauri 2 and Rust.
@@ -303,8 +333,10 @@ Configuration is loaded from environment variables and `.env` files:
 
 ---
 
-<details>
-<summary><strong>Local Development & Build Instructions</strong></summary>
+## Local Development & Setup
+
+<details open>
+<summary><strong>Step-by-step setup, development, and compilation workflows</strong></summary>
 
 ### Prerequisites
 
@@ -374,9 +406,15 @@ bun run docker:build
 
 ---
 
+## Release History
+
+All notable updates, migrations, and semver releases are tracked in the [CHANGELOG.md](CHANGELOG.md).
+
+---
+
 ## License
 
-Published under the [MIT](https://github.com/Modest-Human-Brands/modest-human-brands/blob/main/LICENSE) license.
+Published under the [MIT](LICENSE) license.
 
 <br>
 

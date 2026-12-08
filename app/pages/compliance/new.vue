@@ -1,15 +1,23 @@
 <script setup lang="ts">
+import { Form, useForm } from 'notform'
+import { z } from 'zod'
+
 definePageMeta({
   layout: 'navigation',
   middleware: ['auth'],
 })
 
 const isCreating = ref(false)
-const newTitle = ref('')
-const newSlug = ref('')
+const form = useForm({
+  schema: z.object({
+    title: z.string().trim().min(1),
+    slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  }),
+  initialValues: { title: '', slug: '' },
+})
 
 function generateSlug(title: string) {
-  newSlug.value = title
+  form.values.slug = title
     .toLowerCase()
     .trim()
     .replace(/[^a-z0-9\s-]/g, '')
@@ -17,14 +25,15 @@ function generateSlug(title: string) {
 }
 
 async function handleCreatePolicy() {
-  if (!newTitle.value || !newSlug.value) return
+  const checked = await form.validate()
+  if (checked.issues) return
   isCreating.value = true
   try {
     await $fetch('/api/compliance', {
       method: 'POST',
-      body: { title: newTitle.value, slug: newSlug.value },
+      body: checked.value,
     })
-    await navigateTo(`/compliance/${newSlug.value}`)
+    await navigateTo(`/compliance/${checked.value.slug}`)
   } catch (error) {
     console.error('[Compliance] Policy creation failed:', error)
   } finally {
@@ -39,22 +48,22 @@ async function handleCreatePolicy() {
       <h3 class="mb-1 text-lg font-semi-bold text-white">Create Compliance Policy</h3>
       <p class="mb-5 text-xs text-light-500">Draft a new governing document in the system ledger.</p>
 
-      <form class="flex flex-col gap-4" @submit.prevent="handleCreatePolicy">
+      <Form :form="form" class="flex flex-col gap-4" @submit.prevent="handleCreatePolicy">
         <div class="flex flex-col gap-1.5">
           <label class="text-[11px] font-semi-bold uppercase tracking-wider text-light-500">Document Title</label>
           <input
-            v-model="newTitle"
+            v-model="form.values.title"
             type="text"
             placeholder="e.g. Service Level Agreement"
             required
             class="rounded-xl border border-white/10 bg-dark-500 px-4 py-2.5 text-sm text-white outline-none focus:border-accent-500"
-            @input="generateSlug(newTitle)" />
+            @input="generateSlug(form.values.title)" />
         </div>
 
         <div class="flex flex-col gap-1.5">
           <label class="text-[11px] font-semi-bold uppercase tracking-wider text-light-500">URL Slug</label>
           <input
-            v-model="newSlug"
+            v-model="form.values.slug"
             type="text"
             placeholder="service-level-agreement"
             required
@@ -68,7 +77,7 @@ async function handleCreatePolicy() {
             {{ isCreating ? 'Creating...' : 'Initialize Document' }}
           </button>
         </div>
-      </form>
+      </Form>
     </div>
   </div>
 </template>

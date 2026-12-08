@@ -114,7 +114,8 @@ async function executeDispatch() {
         if (!item.uploadUrl) return
         item.status = 'uploading'
         try {
-          await fetch(item.uploadUrl, {
+          // A non-2xx answer from storage now throws too, so the file is marked failed.
+          await $fetch(item.uploadUrl, {
             method: 'PUT',
             body: item.file,
             headers: { 'Content-Type': item.file.type || 'application/octet-stream' },

@@ -1,78 +1,71 @@
 <script setup lang="ts">
-import type * as z from 'zod'
+import { Form, useForm } from 'notform'
 
 definePageMeta({
   middleware: ['guest'],
 })
 
-type UserFormData = z.infer<typeof userFormSchema>
-type OrganizationFormData = z.infer<typeof organizationFormSchema>
-
-const { r$ } = useRegleSchema(
-  {
+const form = useForm({
+  schema: userFormSchema,
+  initialValues: {
     name: '',
     dob: '',
     gender: 'male',
     phone: '',
     organizationId: '',
   },
-  userFormSchema
-)
+})
 
-const { r$: orgR$ } = useRegleSchema(
-  {
+const orgForm = useForm({
+  schema: organizationFormSchema,
+  initialValues: {
     name: '',
     foundedYear: new Date().getFullYear(),
     invites: [],
   },
-  organizationFormSchema
-)
+})
 
-const isCreatingOrg = computed(() => r$.$value.organizationId === 'create-new')
+const isCreatingOrg = computed(() => form.values.organizationId === 'create-new')
+const invalid = computed(() => !userFormSchema.safeParse(form.values).success)
 const inviteEmail = ref('')
 
 const { data: organizations } = useFetch('/api/organization', {
   method: 'GET',
 })
 
-function showError(field: keyof UserFormData) {
-  return r$[field].$dirty && r$[field].$error
-}
-
-function showOrgError(field: keyof OrganizationFormData) {
-  return orgR$[field].$dirty && orgR$[field].$error
-}
+const errorOf = (path: keyof UserFormData) => form.field(path).errors[0]?.message
+const orgErrorOf = (path: keyof OrganizationFormData) => orgForm.field(path).errors[0]?.message
 
 function addInvite() {
   if (inviteEmail.value && inviteEmail.value.includes('@')) {
-    orgR$.$value.invites = [...(orgR$.$value.invites || []), inviteEmail.value]
+    orgForm.values.invites = [...(orgForm.values.invites || []), inviteEmail.value]
     inviteEmail.value = ''
   }
 }
 
 function removeInvite(index: number) {
-  orgR$.$value.invites = orgR$.$value.invites?.filter((_, i) => i !== index)
+  orgForm.values.invites = orgForm.values.invites?.filter((_, i) => i !== index)
 }
 
 const { status, execute } = useFetch('/api/user', {
   method: 'POST',
   body: computed(() => ({
-    ...r$.$value,
-    ...(isCreatingOrg.value && { organization: orgR$.$value }),
+    ...form.values,
+    ...(isCreatingOrg.value && { organization: orgForm.values }),
   })),
   immediate: false,
   watch: false,
 })
 
 async function onSubmit() {
-  const { valid } = await r$.$validate()
+  const checked = await form.validate()
 
   if (isCreatingOrg.value) {
-    const { valid: orgValid } = await orgR$.$validate()
-    if (!orgValid) return
+    const orgChecked = await orgForm.validate()
+    if (orgChecked.issues) return
   }
 
-  if (!valid || status.value === 'pending') return
+  if (checked.issues || status.value === 'pending') return
 
   await execute()
 
@@ -89,64 +82,67 @@ async function onSubmit() {
         <h1 id="signup-heading" class="text-xl text-white">Sign up</h1>
         <p class="mt-1 text-light-600">Fill out the form to apply as a user</p>
       </header>
-      <form class="flex flex-col gap-5" novalidate @submit.prevent="onSubmit">
+      <Form :form="form" class="flex flex-col gap-5" novalidate @submit.prevent="onSubmit">
         <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
           <!-- Name -->
           <div class="flex flex-col gap-3">
             <label for="name" class="font-medium text-sm text-light-600 after:ml-1 after:text-alert-500 after:content-['*']">Full name</label>
             <input
               id="name"
-              v-model="r$.$value.name"
+              v-model="form.values.name"
+              v-bind="form.field('name').events"
               type="text"
               autocomplete="name"
               placeholder="Your full name"
               class="w-full rounded-lg bg-transparent px-4 py-3 text-light-600 ring-2 ring-dark-600 placeholder:text-white/60 focus:outline-none focus:ring-2 focus:ring-accent-400 focus:ring-offset-0"
-              :aria-invalid="showError('name') ? 'true' : 'false'" />
-            <p v-if="showError('name')" class="text-xs text-alert-500">{{ r$.name.$errors[0] }}</p>
+              :aria-invalid="errorOf('name') ? 'true' : 'false'" />
+            <p v-if="errorOf('name')" class="text-xs text-alert-500">{{ errorOf('name') }}</p>
           </div>
           <!-- DOB -->
           <div class="flex flex-col gap-3">
             <label for="dob" class="font-medium text-sm text-light-600 after:ml-1 after:text-alert-500 after:content-['*']">Date of birth</label>
             <input
               id="dob"
-              v-model="r$.$value.dob"
+              v-model="form.values.dob"
+              v-bind="form.field('dob').events"
               type="date"
               placeholder="YYYY-MM-DD"
               class="w-full rounded-lg bg-transparent px-4 py-3 text-light-600 ring-2 ring-dark-600 placeholder:text-white/60 focus:outline-none focus:ring-2 focus:ring-accent-400 focus:ring-offset-0"
-              :aria-invalid="showError('dob') ? 'true' : 'false'" />
-            <p v-if="showError('dob')" class="text-xs text-alert-500">{{ r$.dob.$errors[0] }}</p>
+              :aria-invalid="errorOf('dob') ? 'true' : 'false'" />
+            <p v-if="errorOf('dob')" class="text-xs text-alert-500">{{ errorOf('dob') }}</p>
           </div>
           <!-- Gender -->
           <div class="flex flex-col gap-3">
             <label class="font-medium text-sm text-light-600 after:ml-1 after:text-alert-500 after:content-['*']">Gender</label>
             <div class="mt-2 flex gap-3">
               <label class="inline-flex items-center gap-2">
-                <input v-model="r$.$value.gender" type="radio" value="male" />
+                <input v-model="form.values.gender" v-bind="form.field('gender').events" type="radio" value="male" />
                 <span class="text-sm">Male</span>
               </label>
               <label class="inline-flex items-center gap-2">
-                <input v-model="r$.$value.gender" type="radio" value="female" />
+                <input v-model="form.values.gender" v-bind="form.field('gender').events" type="radio" value="female" />
                 <span class="text-sm">Female</span>
               </label>
               <label class="inline-flex items-center gap-2">
-                <input v-model="r$.$value.gender" type="radio" value="other" />
+                <input v-model="form.values.gender" v-bind="form.field('gender').events" type="radio" value="other" />
                 <span class="text-sm">Other</span>
               </label>
             </div>
-            <p v-if="showError('gender')" class="text-xs text-alert-500">{{ r$.gender.$errors[0] }}</p>
+            <p v-if="errorOf('gender')" class="text-xs text-alert-500">{{ errorOf('gender') }}</p>
           </div>
           <!-- Phone -->
           <div class="flex flex-col gap-3">
             <label for="phone" class="font-medium text-sm text-light-600 after:ml-1 after:text-alert-500 after:content-['*']">Phone</label>
             <input
               id="phone"
-              v-model="r$.$value.phone"
+              v-model="form.values.phone"
+              v-bind="form.field('phone').events"
               type="tel"
               inputmode="tel"
               placeholder="9876543210"
               class="w-full rounded-lg bg-transparent px-4 py-3 text-light-600 ring-2 ring-dark-600 placeholder:text-white/60 focus:outline-none focus:ring-2 focus:ring-accent-400 focus:ring-offset-0"
-              :aria-invalid="showError('phone') ? 'true' : 'false'" />
-            <p v-if="showError('phone')" class="text-xs text-alert-500">{{ r$.phone.$errors[0] }}</p>
+              :aria-invalid="errorOf('phone') ? 'true' : 'false'" />
+            <p v-if="errorOf('phone')" class="text-xs text-alert-500">{{ errorOf('phone') }}</p>
           </div>
           <!-- Organization -->
           <div class="col-span-full flex flex-col gap-3">
@@ -154,10 +150,11 @@ async function onSubmit() {
             <div class="relative">
               <select
                 id="organization"
-                v-model="r$.$value.organizationId"
+                v-model="form.values.organizationId"
+                v-bind="form.field('organizationId').events"
                 class="w-full appearance-none rounded-lg bg-dark-500 px-4 py-3 pr-10 text-light-600 ring-2 ring-dark-600 transition focus:outline-none focus:ring-2 focus:ring-accent-400"
-                :class="showError('organizationId') ? 'ring-alert-500' : 'ring-dark-600'"
-                :aria-invalid="showError('organizationId') ? 'true' : 'false'">
+                :class="errorOf('organizationId') ? 'ring-alert-500' : 'ring-dark-600'"
+                :aria-invalid="errorOf('organizationId') ? 'true' : 'false'">
                 <option value="" disabled class="bg-dark-500 text-white/60">Select an organization</option>
                 <option v-for="org in organizations" :key="org.id" :value="org.id" class="bg-dark-500 text-white">
                   {{ org.name }}
@@ -168,8 +165,8 @@ async function onSubmit() {
                 <NuxtIcon name="local:chevron-bold" class="rotate-90 text-xl text-white/60" />
               </div>
             </div>
-            <p v-if="showError('organizationId')" class="text-xs text-alert-500">
-              {{ r$.organizationId.$errors[0] }}
+            <p v-if="errorOf('organizationId')" class="text-xs text-alert-500">
+              {{ errorOf('organizationId') }}
             </p>
           </div>
           <!-- Organization Creation (Notion-style) -->
@@ -186,13 +183,14 @@ async function onSubmit() {
                 <label for="org-name" class="font-medium text-sm text-light-600 after:ml-1 after:text-alert-500 after:content-['*']"> Organization name </label>
                 <input
                   id="org-name"
-                  v-model="orgR$.$value.name"
+                  v-model="orgForm.values.name"
+                  v-bind="orgForm.field('name').events"
                   type="text"
                   placeholder="Acme Corp"
                   class="w-full rounded-lg bg-transparent px-4 py-3 text-light-600 ring-2 ring-dark-600 placeholder:text-white/60 focus:outline-none focus:ring-2 focus:ring-accent-400 focus:ring-offset-0"
-                  :aria-invalid="showOrgError('name') ? 'true' : 'false'" />
-                <p v-if="showOrgError('name')" class="text-xs text-alert-500">
-                  {{ orgR$.name.$errors[0] }}
+                  :aria-invalid="orgErrorOf('name') ? 'true' : 'false'" />
+                <p v-if="orgErrorOf('name')" class="text-xs text-alert-500">
+                  {{ orgErrorOf('name') }}
                 </p>
               </div>
               <!-- Founded Year -->
@@ -200,15 +198,16 @@ async function onSubmit() {
                 <label for="founded-year" class="font-medium text-sm text-light-600 after:ml-1 after:text-alert-500 after:content-['*']"> Founded year </label>
                 <input
                   id="founded-year"
-                  v-model="orgR$.$value.foundedYear"
+                  v-model="orgForm.values.foundedYear"
+                  v-bind="orgForm.field('foundedYear').events"
                   type="number"
                   min="1900"
                   :max="new Date().getFullYear()"
                   placeholder="2020"
                   class="w-full rounded-lg bg-transparent px-4 py-3 text-light-600 ring-2 ring-dark-600 placeholder:text-white/60 focus:outline-none focus:ring-2 focus:ring-accent-400 focus:ring-offset-0"
-                  :aria-invalid="showOrgError('foundedYear') ? 'true' : 'false'" />
-                <p v-if="showOrgError('foundedYear')" class="text-xs text-alert-500">
-                  {{ orgR$.foundedYear.$errors[0] }}
+                  :aria-invalid="orgErrorOf('foundedYear') ? 'true' : 'false'" />
+                <p v-if="orgErrorOf('foundedYear')" class="text-xs text-alert-500">
+                  {{ orgErrorOf('foundedYear') }}
                 </p>
               </div>
               <!-- Invite Members -->
@@ -234,9 +233,9 @@ async function onSubmit() {
                   </button>
                 </div>
 
-                <div v-if="orgR$.$value.invites && orgR$.$value.invites.length > 0" class="mt-2 flex gap-2">
+                <div v-if="orgForm.values.invites && orgForm.values.invites.length > 0" class="mt-2 flex gap-2">
                   <div
-                    v-for="(email, index) in orgR$.$value.invites"
+                    v-for="(email, index) in orgForm.values.invites"
                     :key="email"
                     class="group flex items-center gap-2 rounded-lg bg-accent-400/10 px-3 py-1.5 text-sm text-accent-400 ring-1 ring-accent-400/30">
                     <span>{{ email }}</span>
@@ -252,12 +251,12 @@ async function onSubmit() {
         <!-- Actions -->
         <button
           type="submit"
-          :disabled="r$.$invalid"
+          :disabled="invalid"
           class="font-medium flex w-full items-center justify-center gap-1.5 rounded-lg py-3 text-base transition-all disabled:cursor-not-allowed disabled:opacity-60"
-          :class="!r$.$invalid ? 'bg-white text-black' : 'bg-black text-white'">
+          :class="!invalid ? 'bg-white text-black' : 'bg-black text-white'">
           <NuxtIcon v-if="status === 'pending'" name="local:loader" class="text-[24px]" />Submit
         </button>
-      </form>
+      </Form>
     </section>
   </main>
 </template>

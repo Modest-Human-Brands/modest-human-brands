@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { Form, useForm } from 'notform'
+import { z } from 'zod'
+
 definePageMeta({
   layout: 'navigation',
   middleware: ['auth'],
@@ -8,24 +11,38 @@ const router = useRouter()
 const isCreating = ref(false)
 const errorMessage = ref('')
 
-const form = reactive({
-  name: '',
-  company: '',
-  type: 'Client',
-  status: 'Active',
-  email: '',
-  phone: '',
-  pocName: '',
-  pocEmail: '',
-  pocPhone: '',
-  address: '',
+const clientFormSchema = z.object({
+  name: z.string().trim().min(1, 'Client or Brand Name is required.'),
+  company: z.string(),
+  type: z.string(),
+  status: z.string(),
+  email: z.string(),
+  phone: z.string(),
+  pocName: z.string(),
+  pocEmail: z.string(),
+  pocPhone: z.string(),
+  address: z.string(),
 })
 
+const clientForm = useForm({
+  schema: clientFormSchema,
+  initialValues: {
+    name: '',
+    company: '',
+    type: 'Client',
+    status: 'Active',
+    email: '',
+    phone: '',
+    pocName: '',
+    pocEmail: '',
+    pocPhone: '',
+    address: '',
+  },
+})
+const form = clientForm.values
+
 async function handleCreateClient() {
-  if (!form.name.trim()) {
-    errorMessage.value = 'Client or Brand Name is required.'
-    return
-  }
+  if ((await clientForm.validate()).issues) return
 
   isCreating.value = true
   errorMessage.value = ''
@@ -55,9 +72,9 @@ async function handleCreateClient() {
         <p class="text-sm text-light-500">Create and register a client or brand contact into your workspace.</p>
       </div>
 
-      <form class="flex flex-col gap-4" @submit.prevent="handleCreateClient">
+      <Form :form="clientForm" class="flex flex-col gap-4" @submit.prevent="handleCreateClient">
         <!-- Client / Brand Details -->
-        <FormField v-model="form.name" label="Client or Brand Name" schema-type="text" :required="true" :error-message="errorMessage && !form.name ? errorMessage : undefined" />
+        <FormField v-model="form.name" label="Client or Brand Name" schema-type="text" :required="true" :error-message="clientForm.field('name').errors[0]?.message" />
 
         <FormField v-model="form.company" label="Company / Legal Entity" schema-type="text" :required="false" />
 
@@ -106,7 +123,7 @@ async function handleCreateClient() {
             {{ isCreating ? 'Creating Client...' : 'Create Client' }}
           </button>
         </div>
-      </form>
+      </Form>
     </div>
   </main>
 </template>

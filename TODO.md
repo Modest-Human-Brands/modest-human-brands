@@ -1,0 +1,28 @@
+# TODO
+
+- [x] Nuxt 4 SSR application setup with Nitro server engine
+- [x] System health diagnostics endpoint (`GET /api/health`) and MCP health tool
+- [x] Waitlist lead submission and Notion CRM validation (`POST /api/waitlist`)
+- [x] Google OAuth 2.0 authentication flow (`/auth/google`)
+- [x] Passwordless email OTP authentication flow (`/auth/email`)
+- [x] Device session registration and tracking (`/auth/device`)
+- [x] Organization profile retrieval and billing overview (`/api/organization`)
+- [x] Organization member management (`/api/user`)
+- [x] Client and contact management directory (`/api/client`, `/api/contact`)
+- [x] Compliance document management and editor (`/api/compliance`)
+- [x] Connect communication hub proxy and template management (`/api/connect`)
+- [x] Matrix Synapse chat and recovery authentication proxy (`/api/coordinate/auth`)
+- [x] Document engine proxy with template creation, preview, and signing session management (`/api/doc`)
+- [x] Client and server digital signature processing pipeline
+- [x] Media Drive asset management and batch upload session handler (`/api/drive`)
+- [x] Canvas review comments and spatial query handler
+- [x] Project workspace with crew management, stage tracking, and pre-production breakdown (`/api/project`)
+- [x] Template-driven site management integration (`/api/site`)
+- [x] LiveKit live stream monitoring and room provision proxy (`/api/stream`)
+- [x] Financial transaction ledger and invoice overview (`/api/transaction`)
+- [x] Web Push notification subscription and push delivery (`/api/notification/push`)
+- [x] Public project review and synchronization pages (`/sync`)
+- [x] Tauri v2 desktop and Android mobile build configuration (`src-tauri`)
+- [ ] Project item activity tracking feed in detail drawer
+- [ ] Offline local SQLite/cache sync for native mobile client
+- [ ] Microservice API documentation alignment for newly added endpoints

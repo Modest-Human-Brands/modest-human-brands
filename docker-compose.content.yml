@@ -1,0 +1,77 @@
+services:
+  doc-web:
+    image: ghcr.io/modest-human-brands/mdoc-web:0.0.19
+    container_name: mhb-doc-web
+    restart: unless-stopped
+    environment:
+      ORGANIZATION_ID: ${ORGANIZATION_ID:-}
+      VITE_MDOC_WEB_API_URL: ${VITE_MDOC_WEB_API_URL:-}
+      VITE_MDOC_WEB_SITE_URL: ${VITE_MDOC_WEB_SITE_URL:-}
+      VITE_MDOC_WEB_USER_ID: ${VITE_MDOC_WEB_USER_ID:-}
+      VITE_MDOC_WEB_CONTACT_ID: ${VITE_MDOC_WEB_CONTACT_ID:-}
+      VITE_MDOC_WEB_PROJECT_ID: ${VITE_MDOC_WEB_PROJECT_ID:-}
+      VITE_MDOC_WEB_API_KEY: ${VITE_MDOC_WEB_API_KEY:-}
+    networks:
+      mhb-internal:
+        aliases:
+          - doc-ui
+      dokploy-network: {}
+    healthcheck:
+      test: ['CMD-SHELL', 'wget --spider -q http://127.0.0.1:8080/ || exit 1']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  doc-api:
+    image: ghcr.io/modest-human-brands/mdoc:0.3.31
+    container_name: mhb-doc-api
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-}
+      NOTION_API_KEY: ${NOTION_API_KEY:-}
+      NOTION_DB_ID: ${NOTION_DB_ID:-}
+      NITRO_MDOC_PUBLIC_DOC_URL: ${NITRO_MDOC_PUBLIC_DOC_URL:-}
+      NITRO_MDOC_PRIVATE_API_KEY: ${NITRO_MDOC_PRIVATE_API_KEY:-}
+      NITRO_MDOC_PRIVATE_JWT_SECRET: ${NITRO_MDOC_PRIVATE_JWT_SECRET:-}
+      NITRO_MDOC_PRIVATE_CERTIFICATE_SECRET: ${NITRO_MDOC_PRIVATE_CERTIFICATE_SECRET:-}
+      NITRO_MDOC_PRIVATE_DOCUMENT_BUCKET: ${NITRO_MDOC_PRIVATE_DOCUMENT_BUCKET:-}
+      NITRO_MDOC_PRIVATE_DOCUMENT_ENDPOINT: ${NITRO_MDOC_PRIVATE_DOCUMENT_ENDPOINT:-}
+      NITRO_MDOC_PRIVATE_DOCUMENT_REGION: ${NITRO_MDOC_PRIVATE_DOCUMENT_REGION:-}
+      NITRO_MDOC_PRIVATE_DOCUMENT_ACCESS_KEY_ID: ${NITRO_MDOC_PRIVATE_DOCUMENT_ACCESS_KEY_ID:-}
+      NITRO_MDOC_PRIVATE_DOCUMENT_SECRET_ACCESS_KEY: ${NITRO_MDOC_PRIVATE_DOCUMENT_SECRET_ACCESS_KEY:-}
+    volumes:
+      - ${DATA_ROOT:-/opt/modest-human-brands}/doc/api/static:/app/static
+    networks:
+      mhb-internal:
+        aliases:
+          - doc
+      dokploy-network: {}
+    healthcheck:
+      test: ['CMD-SHELL', 'wget --spider -q http://127.0.0.1:$${PORT:-3000}/api/health || exit 1']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  design-app:
+    image: ghcr.io/modest-human-brands/mdesign:0.1.1
+    container_name: mhb-design-app
+    restart: unless-stopped
+    networks:
+      mhb-internal:
+        aliases:
+          - design
+      dokploy-network: {}
+    healthcheck:
+      test: ['CMD-SHELL', 'wget --spider -q http://127.0.0.1:8080/ || exit 1']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+networks:
+  mhb-internal:
+    external: true
+  dokploy-network:
+    external: true

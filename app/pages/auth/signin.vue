@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type * as z from 'zod'
+import { Form, useForm } from 'notform'
 
 definePageMeta({
   middleware: ['guest'],
@@ -7,13 +7,8 @@ definePageMeta({
 
 const { fetch: refreshSession } = useUserSession()
 
-type EmailFormSchema = z.infer<typeof emailFormSchema>
-
-const { r$ } = useRegleSchema({ email: '', otp: undefined }, emailFormSchema)
-
-function showError(field: keyof EmailFormSchema) {
-  return r$[field]?.$dirty && r$[field].$error
-}
+const form = useForm({ schema: emailFormSchema, initialValues: { email: '', otp: undefined } })
+const invalid = computed(() => !emailFormSchema.safeParse(form.values).success)
 
 function onOauthSignIn() {
   console.log('Google sign in requested')
@@ -24,8 +19,8 @@ const error = ref<{ message?: string } | null>(null)
 const isOTPSent = ref(false)
 
 async function onEmailSignIn() {
-  const { valid } = await r$.$validate()
-  if (!valid || status.value === 'pending') return
+  const checked = await form.validate()
+  if (checked.issues || status.value === 'pending') return
 
   status.value = 'pending'
   error.value = null
@@ -33,9 +28,9 @@ async function onEmailSignIn() {
   try {
     const res = await $fetch('/auth/email', {
       method: 'POST',
-      body: r$.$value,
+      body: checked.value,
     })
-    if (res.isSuccess && !r$.$value.otp) isOTPSent.value = true
+    if (res.isSuccess && !checked.value.otp) isOTPSent.value = true
 
     await refreshSession()
     if (res.navigateTo) await navigateTo(res.navigateTo)
@@ -71,43 +66,45 @@ async function onEmailSignIn() {
         <span class="text-xs text-light-600">or</span>
         <span class="h-px grow bg-light-600"></span>
       </div>
-      <form class="flex flex-col gap-4" novalidate @submit.prevent="onEmailSignIn">
+      <Form :form="form" class="flex flex-col gap-4" novalidate @submit.prevent="onEmailSignIn">
         <!-- email field -->
         <div class="flex flex-col gap-3">
           <label for="email" class="font-medium block text-sm text-light-600">Email</label>
           <input
             id="email"
-            v-model="r$.$value.email"
+            v-model="form.values.email"
+            v-bind="form.field('email').events"
             type="email"
             autocomplete="email"
             placeholder="you@email.com"
             :disabled="isOTPSent"
             class="w-full rounded-lg bg-transparent px-4 py-3 text-light-600 ring-2 ring-dark-600 placeholder:text-white/60 focus:outline-none focus:ring-2 focus:ring-accent-400 focus:ring-offset-0"
-            :aria-invalid="r$.$invalid ? 'true' : 'false'" />
-          <p v-if="showError('email')" class="text-xs text-alert-500">{{ r$.email.$errors[0] }}</p>
+            :aria-invalid="invalid ? 'true' : 'false'" />
+          <p v-if="form.field('email').errors.length" class="text-xs text-alert-500">{{ form.field('email').errors[0]?.message }}</p>
         </div>
         <!-- otp field -->
         <div v-if="isOTPSent" class="flex flex-col gap-3">
           <label for="otp" class="font-medium block text-sm text-light-600">OTP</label>
           <input
             id="otp"
-            v-model="r$.$value.otp"
+            v-model="form.values.otp"
+            v-bind="form.field('otp').events"
             type="text"
             class="w-full rounded-lg bg-transparent px-4 py-3 text-light-600 ring-2 ring-dark-600 placeholder:text-white/60 focus:outline-none focus:ring-2 focus:ring-accent-400 focus:ring-offset-0"
-            :aria-invalid="r$.$invalid ? 'true' : 'false'" />
-          <p v-if="showError('otp') || error" class="text-xs text-alert-500">
-            {{ r$.otp?.$errors?.[0] || error?.message }}
+            :aria-invalid="invalid ? 'true' : 'false'" />
+          <p v-if="form.field('otp').errors.length || error" class="text-xs text-alert-500">
+            {{ form.field('otp').errors[0]?.message || error?.message }}
           </p>
         </div>
         <!-- continue button -->
         <button
           type="submit"
-          :disabled="r$.$invalid"
+          :disabled="invalid"
           class="font-medium flex w-full items-center justify-center gap-1.5 rounded-lg py-3 text-base transition-all disabled:cursor-not-allowed disabled:opacity-60"
-          :class="!r$.$invalid ? 'bg-white text-black' : 'bg-black text-white'">
+          :class="!invalid ? 'bg-white text-black' : 'bg-black text-white'">
           <NuxtIcon v-if="status === 'pending'" name="local:loader" class="text-[24px]" />Continue with Email
         </button>
-      </form>
+      </Form>
       <!-- subtle footer / link -->
       <div class="text-center text-xs text-white opacity-60">
         <!-- eslint-disable-next-line link-checker/valid-route -->

@@ -1,5 +1,5 @@
 import pThrottle from 'p-throttle'
-import pRetry, { AbortError } from 'p-retry'
+import pRetry from 'p-retry'
 
 const throttle = pThrottle({
   limit: 2,
@@ -9,10 +9,8 @@ const throttle = pThrottle({
 const throttledNotion = throttle((task: () => Promise) =>
   pRetry(task, {
     retries: 3,
-    onFailedAttempt: (error) => {
-      const isRateLimited = error?.status === 429 || error?.code === 'rate_limited'
-      if (!isRateLimited) throw new AbortError(error)
-    },
+    // Only rate-limit errors are worth retrying; anything else fails fast.
+    shouldRetry: ({ error }: { error: unknown }) => error?.status === 429 || error?.code === 'rate_limited',
   })
 ) as (task: () => Promise) => Promise
 

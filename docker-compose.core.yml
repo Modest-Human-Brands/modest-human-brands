@@ -1,0 +1,105 @@
+services:
+  core-app:
+    image: ghcr.io/modest-human-brands/modest-human-brands:0.10.23
+    container_name: mhb-core-app
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-}
+      NOTION_API_KEY: ${NOTION_API_KEY:-}
+      NUXT_PRIVATE_NOTION_DB_ID: ${NOTION_DB_ID:-}
+      NUXT_PRIVATE_MHB_ORG_ID: ${ORGANIZATION_ID:-}
+      NUXT_PUBLIC_LIVEKIT_URL: ${LIVEKIT_URL:-}
+      NUXT_PRIVATE_LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-}
+      NUXT_PRIVATE_LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
+      NOTION_DELIVERABLES_DB_ID: ${NOTION_DELIVERABLES_DB_ID:-}
+      NUXT_SESSION_PASSWORD: ${NUXT_SESSION_PASSWORD:-}
+      NUXT_OAUTH_GOOGLE_CLIENT_ID: ${NUXT_OAUTH_GOOGLE_CLIENT_ID:-}
+      NUXT_OAUTH_GOOGLE_CLIENT_SECRET: ${NUXT_OAUTH_GOOGLE_CLIENT_SECRET:-}
+      NUXT_OAUTH_GOOGLE_REDIRECT_URL: ${NUXT_OAUTH_GOOGLE_REDIRECT_URL:-}
+      NUXT_OG_IMAGE_SECRET: ${NUXT_OG_IMAGE_SECRET:-}
+      NUXT_PUBLIC_SITE_URL: ${NUXT_PUBLIC_SITE_URL:-}
+      NUXT_PUBLIC_CONNECT_URL: ${NUXT_PUBLIC_CONNECT_URL:-}
+      NUXT_PUBLIC_DOC_URL: ${NUXT_PUBLIC_DOC_URL:-}
+      NUXT_PUBLIC_DRIVE_URL: ${NUXT_PUBLIC_DRIVE_URL:-}
+      NUXT_PUBLIC_WAP_URL: ${NUXT_PUBLIC_WAP_URL:-}
+      NUXT_PUBLIC_MATRIX_URL: ${NUXT_PUBLIC_MATRIX_URL:-}
+      NUXT_PUBLIC_CDN_URL: ${NUXT_PUBLIC_CDN_URL:-}
+      NUXT_PUBLIC_VAPID_KEY: ${NUXT_PUBLIC_VAPID_KEY:-}
+      NUXT_PUBLIC_SCRIPTS_GOOGLE_ANALYTICS_ID: ${NUXT_PUBLIC_SCRIPTS_GOOGLE_ANALYTICS_ID:-}
+      NUXT_PRIVATE_VAPID_KEY: ${NUXT_PRIVATE_VAPID_KEY:-}
+      NUXT_PRIVATE_VAPID_SUBJECT: ${NUXT_PRIVATE_VAPID_SUBJECT:-}
+      NUXT_PRIVATE_MATRIX_ADMIN_PASSWORD: ${NUXT_PRIVATE_MATRIX_ADMIN_PASSWORD:-}
+      NUXT_PRIVATE_MATRIX_ADMIN_ACCESS_TOKEN: ${NUXT_PRIVATE_MATRIX_ADMIN_ACCESS_TOKEN:-}
+      NUXT_PRIVATE_MEDIA_URL: ${NUXT_PRIVATE_MEDIA_URL:-}
+      NUXT_PRIVATE_CONNECT_API_KEY: ${NUXT_PRIVATE_CONNECT_API_KEY:-}
+      NUXT_PRIVATE_DOC_API_KEY: ${NUXT_PRIVATE_DOC_API_KEY:-}
+      NUXT_PRIVATE_DRIVE_API_KEY: ${NUXT_PRIVATE_DRIVE_API_KEY:-}
+      NUXT_PRIVATE_MEDIA_API_KEY: ${NUXT_PRIVATE_MEDIA_API_KEY:-}
+      NUXT_PRIVATE_WAP_API_KEY: ${NUXT_PRIVATE_WAP_API_KEY:-}
+    volumes:
+      - ${DATA_ROOT:-/opt/modest-human-brands}/core/app/data:/app/.data
+    networks:
+      mhb-internal:
+        aliases:
+          - app
+      dokploy-network:
+    healthcheck:
+      test: ['CMD-SHELL', 'wget --spider -q http://127.0.0.1:$${PORT:-3000}/api/health || exit 1']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  wap-web:
+    image: ghcr.io/modest-human-brands/mwap-web:0.0.14
+    container_name: mhb-wap-web
+    restart: unless-stopped
+    environment:
+      ORGANIZATION_ID: ${ORGANIZATION_ID:-}
+      VITE_MWAP_WEB_API_URL: ${VITE_MWAP_WEB_API_URL:-}
+      VITE_MWAP_WEB_SITES_URL: ${VITE_MWAP_WEB_SITES_URL:-}
+      VITE_MWAP_WEB_SITE_DOMAIN: ${VITE_MWAP_WEB_SITE_DOMAIN:-}
+      VITE_MWAP_WEB_API_KEY: ${VITE_MWAP_WEB_API_KEY:-}
+    networks:
+      mhb-internal:
+        aliases:
+          - wap-ui
+      dokploy-network:
+    healthcheck:
+      test: ['CMD-SHELL', 'wget --spider -q http://127.0.0.1:8080/ || exit 1']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  wap-api:
+    image: ghcr.io/modest-human-brands/mwap:0.0.15
+    container_name: mhb-wap-api
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-}
+      NOTION_API_KEY: ${NOTION_API_KEY:-}
+      NUXT_PRIVATE_SITE_NOTION_DB_ID: ${NOTION_DB_ID:-}
+      NUXT_PUBLIC_SITE_URL: ${NUXT_MWAP_PUBLIC_SITE_URL:-}
+      NUXT_MWAP_PRIVATE_API_KEY: ${NUXT_MWAP_PRIVATE_API_KEY:-}
+      NUXT_MWAP_PRIVATE_ORG_NOTION_DB_ID: ${NUXT_MWAP_PRIVATE_ORG_NOTION_DB_ID:-}
+      NUXT_MWAP_PRIVATE_SITES_DIR: ${NUXT_MWAP_PRIVATE_SITES_DIR:-./data/sites}
+    volumes:
+      - ${DATA_ROOT:-/opt/modest-human-brands}/wap/api/data:/app/data
+    networks:
+      mhb-internal:
+        aliases:
+          - wap
+      dokploy-network:
+    healthcheck:
+      test: ['CMD-SHELL', 'wget --spider -q http://127.0.0.1:$${PORT:-3000}/api/health || exit 1']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+networks:
+  mhb-internal:
+    external: true
+  dokploy-network:
+    external: true

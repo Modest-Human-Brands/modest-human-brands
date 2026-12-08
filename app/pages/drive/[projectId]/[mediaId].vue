@@ -164,10 +164,7 @@ async function download() {
   const imageUrl = `${config.public.cdnUrl}/media/image/f_auto&q_80/${id}`
 
   try {
-    const response = await fetch(imageUrl)
-    if (!response.ok) throw new Error('Network response was not ok')
-
-    const blob = await response.blob()
+    const blob = await $fetch<Blob>(imageUrl, { responseType: 'blob' })
     const blobUrl = window.URL.createObjectURL(blob)
 
     const a = document.createElement('a')

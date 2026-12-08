@@ -123,10 +123,7 @@ async function handleDownload() {
   const downloadUrl = `${props.doc?.previewUrl}?download=true`
 
   try {
-    const response = await fetch(downloadUrl)
-    if (!response.ok) throw new Error('Network response was not ok')
-
-    const blob = await response.blob()
+    const blob = await $fetch<Blob>(downloadUrl, { responseType: 'blob' })
     const blobUrl = window.URL.createObjectURL(blob)
 
     const a = document.createElement('a')
@@ -149,10 +146,7 @@ async function handlePrint() {
   let blobUrl: string | null = null
 
   try {
-    const response = await fetch(props.src)
-    if (!response.ok) throw new Error(`Fetch failed: ${response.status}`)
-
-    const blob = await response.blob()
+    const blob = await $fetch<Blob>(props.src, { responseType: 'blob' })
     blobUrl = URL.createObjectURL(blob)
 
     const iframe = document.createElement('iframe')

@@ -52,7 +52,7 @@ export default defineEventHandler<Promise<ProjectStreamCollection | undefined>>(
       streams: [
         {
           deviceId,
-          streamUrl: `srt://${import.meta.env.MOTIA_SRT_HOST}:${import.meta.env.MOTIA_SRT_PORT}?streamid=live/${slug}/${deviceId}`,
+          streamUrl: `srt://${import.meta.env.III_SRT_HOST}:${import.meta.env.III_SRT_PORT}?streamid=live/${slug}/${deviceId}`,
           streamKey: '',
           media: `live/${slug}_${deviceId}/master.m3u8`,
           status: StreamStatus.Ready ?? StreamStatus.Idle,

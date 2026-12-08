@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { Form, useForm } from 'notform'
+
 const title = 'Waitlist | Modest Human Brands'
 const description = 'Join the waitlist for the upcoming release of Modest Human Brands.'
 
@@ -23,27 +25,27 @@ useSeoMeta({
 const isSubmitting = ref(false)
 const isSubmitted = ref(false)
 
-const { r$ } = useRegleSchema(
-  {
+const form = useForm({
+  schema: waitlistSchema,
+  initialValues: {
     name: '',
     phone: '',
     email: '',
     company: '',
     description: '',
   },
-  waitlistSchema
-)
+})
 
 const onSubmit = async () => {
-  const isValid = await r$.$validate()
+  const checked = await form.validate()
 
-  if (isValid) {
+  if (!checked.issues) {
     isSubmitting.value = true
 
     try {
       await $fetch('/api/waitlist', {
         method: 'POST',
-        body: r$.$value,
+        body: checked.value,
       })
 
       isSubmitted.value = true
@@ -143,44 +145,47 @@ const fullFields = [
             <p class="text-base font-regular text-light-400">Thank you for your interest. We will notify you as soon as early access is available.</p>
           </div>
 
-          <form v-else class="flex w-full flex-col gap-5 text-left" @submit.prevent="onSubmit">
+          <Form v-else :form="form" class="flex w-full flex-col gap-5 text-left" @submit.prevent="onSubmit">
             <div class="grid gap-6 md:grid-cols-2">
               <div v-for="field in halfFields" :key="field.id" class="flex flex-col gap-2">
                 <input
-                  v-model="r$.$value[field.id]"
+                  v-model="form.values[field.id]"
+                  v-bind="form.field(field.id).events"
                   :type="field.type"
                   :placeholder="field.placeholder"
                   class="w-full rounded-xl border border-light-500/20 bg-dark-500/50 px-4 py-4 text-base text-white shadow-inner outline-none backdrop-blur-sm transition-colors placeholder:text-light-500/50 focus:border-accent-500 focus:bg-dark-500/80"
-                  :class="{ 'border-alert-500 focus:border-alert-500': r$[field.id]?.$error }"
+                  :class="{ 'border-alert-500 focus:border-alert-500': form.field(field.id).errors.length }"
                   :disabled="isSubmitting" />
-                <span v-if="r$[field.id]?.$error" class="pl-1 text-sm font-semi-bold text-alert-500">
-                  {{ r$[field.id]?.$errors[0] }}
+                <span v-if="form.field(field.id).errors.length" class="pl-1 text-sm font-semi-bold text-alert-500">
+                  {{ form.field(field.id).errors[0]?.message }}
                 </span>
               </div>
             </div>
 
             <div v-for="field in fullFields" :key="field.id" class="flex flex-col gap-2">
               <input
-                v-model="r$.$value[field.id]"
+                v-model="form.values[field.id]"
+                v-bind="form.field(field.id).events"
                 :type="field.type"
                 :placeholder="field.placeholder"
                 class="w-full rounded-xl border border-light-500/20 bg-dark-500/50 px-4 py-4 text-base text-white shadow-inner outline-none backdrop-blur-sm transition-colors placeholder:text-light-500/50 focus:border-accent-500 focus:bg-dark-500/80"
-                :class="{ 'border-alert-500 focus:border-alert-500': r$[field.id]?.$error }"
+                :class="{ 'border-alert-500 focus:border-alert-500': form.field(field.id).errors.length }"
                 :disabled="isSubmitting" />
-              <span v-if="r$[field.id]?.$error" class="pl-1 text-sm font-semi-bold text-alert-500">
-                {{ r$[field.id]?.$errors[0] }}
+              <span v-if="form.field(field.id).errors.length" class="pl-1 text-sm font-semi-bold text-alert-500">
+                {{ form.field(field.id).errors[0]?.message }}
               </span>
             </div>
 
             <div class="flex flex-col gap-2">
               <textarea
-                v-model="r$.$value.description"
+                v-model="form.values.description"
+                v-bind="form.field('description').events"
                 placeholder="Tell us a little about your agency/workflow needs..."
                 class="h-32 w-full resize-y rounded-xl border border-light-500/20 bg-dark-500/50 px-4 py-4 text-base text-white shadow-inner outline-none backdrop-blur-sm transition-colors placeholder:text-light-500/50 focus:border-accent-500 focus:bg-dark-500/80"
-                :class="{ 'border-alert-500 focus:border-alert-500': r$.description.$error }"
+                :class="{ 'border-alert-500 focus:border-alert-500': form.field('description').errors.length }"
                 :disabled="isSubmitting"></textarea>
-              <span v-if="r$.description.$error" class="pl-1 text-sm font-semi-bold text-alert-500">
-                {{ r$.description.$errors[0] }}
+              <span v-if="form.field('description').errors.length" class="pl-1 text-sm font-semi-bold text-alert-500">
+                {{ form.field('description').errors[0]?.message }}
               </span>
             </div>
 
@@ -191,7 +196,7 @@ const fullFields = [
               <span v-if="!isSubmitting">Request Access</span>
               <NuxtIcon v-else name="local:loader" class="animate-spin text-xl text-black" />
             </button>
-          </form>
+          </Form>
         </transition>
       </div>
 
