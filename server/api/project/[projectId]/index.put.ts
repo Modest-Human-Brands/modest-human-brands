@@ -80,7 +80,12 @@ export default defineEventHandler<Promise<DetailedProject>>(async (event) => {
       }
     }
 
-    let deliverablesDbId = process.env.NOTION_DELIVERABLES_DB_ID || ''
+    let deliverablesDbId = ''
+    try {
+      deliverablesDbId = (JSON.parse(process.env.NOTION_DB_ID || '{}') as { deliverable?: string }).deliverable || ''
+    } catch {
+      // an unparsable map falls back to the stored records below
+    }
     if (!deliverablesDbId) {
       const keys = await deliverableStorage.getKeys()
       for (const key of keys) {

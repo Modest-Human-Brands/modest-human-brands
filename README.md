@@ -315,7 +315,7 @@ Configuration is loaded from environment variables and `.env` files:
 | `NUXT_PUBLIC_SITE_URL`            |   Yes    |       —       | Canonical web address of the application                 |
 | `NUXT_SESSION_PASSWORD`           |   Yes    |       —       | 32+ character secret used to encrypt session cookies     |
 | `NOTION_API_KEY`                  |   Yes    |       —       | Notion Integration token for CMS and database queries    |
-| `NUXT_PRIVATE_NOTION_DB_ID`       |   Yes    |       —       | JSON object mapping entity names to Notion database IDs  |
+| `NOTION_DB_ID`                    |   Yes    |       —       | JSON object mapping entity names to Notion database IDs  |
 | `NUXT_PUBLIC_CONNECT_URL`         |   Yes    |       —       | Base HTTP URL for downstream MConnect microservice       |
 | `NUXT_PUBLIC_DOC_URL`             |   Yes    |       —       | Base HTTP URL for downstream MDoc microservice           |
 | `NUXT_PUBLIC_DRIVE_URL`           |   Yes    |       —       | Base HTTP URL for downstream MDrive microservice         |
