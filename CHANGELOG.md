@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.10.24
+
+[compare changes](https://github.com/Modest-Human-Brands/modest-human-brands/compare/v0.10.23...v0.10.24)
+
+### 🚀 Enhancements
+
+- Update environment variables and improve Docker Compose configurations ([b9fc5c0](https://github.com/Modest-Human-Brands/modest-human-brands/commit/b9fc5c0))
+- Update branding assets and improve healthcheck commands in Docker Compose ([c5c7555](https://github.com/Modest-Human-Brands/modest-human-brands/commit/c5c7555))
+- Update env variables and remove unused entries in Docker Compose and configuration files ([d26c379](https://github.com/Modest-Human-Brands/modest-human-brands/commit/d26c379))
+
+### 💅 Refactors
+
+- Remove production docker-compose file and update development configuration ([46e4650](https://github.com/Modest-Human-Brands/modest-human-brands/commit/46e4650))
+
+### ❤️ Contributors
+
+- Shirsendu Bairagi ([@shba007](https://github.com/shba007))
+
 ## v0.10.23
 
 [compare changes](https://github.com/Modest-Human-Brands/modest-human-brands/compare/v0.10.22...v0.10.23)
