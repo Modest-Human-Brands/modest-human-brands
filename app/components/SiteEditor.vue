@@ -16,8 +16,8 @@ const notice = ref(route.query.created ? 'Site created and live.' : '')
 // MWap rejects an incomplete brand (400), so a new site starts from valid placeholders the user then replaces
 const defaultBrand: SiteBrand = {
   name: 'My Brand',
-  logoUrl: 'https://api.iconify.design/lucide/aperture.svg?color=%23FB3737&width=64&height=64',
-  faviconUrl: 'https://api.iconify.design/lucide/aperture.svg?color=%23FB3737',
+  logoUrl: BRAND_LOGO_URL,
+  faviconUrl: BRAND_LOGO_URL,
   fontFamily: 'Oxanium',
   colors: { primary: '#FB3737', secondary: '#262626', accent: '#F24067', background: '#171717', text: '#F8FAFC' },
 }

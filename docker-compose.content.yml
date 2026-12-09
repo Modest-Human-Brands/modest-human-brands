@@ -9,7 +9,6 @@ services:
       VITE_MDOC_WEB_USER_ID: ${VITE_MDOC_WEB_USER_ID:-}
       VITE_MDOC_WEB_CONTACT_ID: ${VITE_MDOC_WEB_CONTACT_ID:-}
       VITE_MDOC_WEB_PROJECT_ID: ${VITE_MDOC_WEB_PROJECT_ID:-}
-      VITE_MDOC_WEB_API_KEY: ${VITE_MDOC_WEB_API_KEY:-}
     networks:
       mhb-internal:
         aliases:

@@ -1,6 +1,6 @@
 services:
   connect-ui:
-    image: ghcr.io/modest-human-brands/mconnect-web:0.0.8
+    image: ghcr.io/modest-human-brands/mconnect-web:0.0.9
     restart: unless-stopped
     environment:
       VITE_MCONNECT_WEB_API_URL: ${VITE_MCONNECT_WEB_API_URL:-}
@@ -18,7 +18,7 @@ services:
       start_period: 15s
 
   connect:
-    image: ghcr.io/modest-human-brands/mconnect:0.5.17
+    image: ghcr.io/modest-human-brands/mconnect:0.5.19
     restart: unless-stopped
     environment:
       TZ: ${TZ:-}

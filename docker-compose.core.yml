@@ -50,14 +50,13 @@ services:
       start_period: 15s
 
   wap-web:
-    image: ghcr.io/modest-human-brands/mwap-web:0.0.15
+    image: ghcr.io/modest-human-brands/mwap-web:0.0.17
     container_name: mhb-wap-web
     restart: unless-stopped
     environment:
       VITE_MWAP_WEB_API_URL: ${VITE_MWAP_WEB_API_URL:-}
       VITE_MWAP_WEB_SITES_URL: ${VITE_MWAP_WEB_SITES_URL:-}
       VITE_MWAP_WEB_SITE_DOMAIN: ${VITE_MWAP_WEB_SITE_DOMAIN:-}
-      VITE_MWAP_WEB_API_KEY: ${VITE_MWAP_WEB_API_KEY:-}
     networks:
       mhb-internal:
         aliases:
@@ -71,7 +70,7 @@ services:
       start_period: 15s
 
   wap-api:
-    image: ghcr.io/modest-human-brands/mwap:0.0.16
+    image: ghcr.io/modest-human-brands/mwap:0.0.19
     container_name: mhb-wap-api
     restart: unless-stopped
     environment:
@@ -91,7 +90,7 @@ services:
           - wap
       dokploy-network:
     healthcheck:
-      test: ['CMD-SHELL', 'wget --spider -q http://127.0.0.1:$${PORT:-3000}/api/health || exit 1']
+      test: ['CMD-SHELL', 'wget --spider -q http://127.0.0.1:3000/api/health || exit 1']
       interval: 30s
       timeout: 5s
       retries: 3

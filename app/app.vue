@@ -16,14 +16,18 @@ useHead({
   link: [
     {
       rel: 'icon',
-      type: 'image/x-icon',
-      href: '/favicon.ico',
+      type: 'image/svg+xml',
+      href: BRAND_LOGO_URL,
     },
+    { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico', sizes: 'any' },
+    { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
   ],
 })
 
 useSeoMeta({
   ogType: 'profile',
+  ogImage: `${siteUrl}/og-default.png`,
+  twitterImage: `${siteUrl}/og-default.png`,
   ogImageWidth: 1280,
   ogImageHeight: 640,
   fbAppId: 966242223397117,

@@ -29,7 +29,7 @@ function shareStream(e: Event) {
 
 const client = computed(() => ({
   name: props.streamCollection.client?.name ?? 'Anyomouns',
-  avatar: props.streamCollection.client?.avatar ?? '/logo.png',
+  avatar: props.streamCollection.client?.avatar ?? BRAND_LOGO_URL,
 }))
 </script>
 
