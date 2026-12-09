@@ -272,21 +272,6 @@ const footerLinks = [
       </section>
 
       <section class="border-b border-light-500/50">
-        <!-- <div class="relative flex min-h-96 flex-col items-center justify-center overflow-hidden text-center">
-          <img src="/images/bg-texture-blue-purple.webp" class="absolute inset-0 h-full w-full object-cover" alt=""
-            loading="lazy" />
-
-          <div class="relative z-10 p-6 md:p-8">
-            <h2 class="mb-10 text-lg md:text-3xl">
-              Take your team's productivity to the next <br class="hidden md:block" />
-              level with Modest Human Brands
-            </h2>
-
-            <NuxtLink to="/waitlist"
-              class="rounded-lg bg-white px-5 py-2 text-base text-black shadow-xl shadow-white/10 transition-transform hover:scale-105">
-              Join Waitlist </NuxtLink>
-          </div>
-        </div> -->
         <div class="relative flex min-h-96 flex-col items-center justify-end overflow-hidden text-center">
           <img src="/images/workflow-pipeline.webp" class="absolute inset-0 size-full object-cover" alt="" loading="lazy" />
           <div class="to-tranparent absolute inset-0 size-full bg-gradient-to-t from-black/50 to-20%" />

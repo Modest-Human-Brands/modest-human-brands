@@ -138,12 +138,6 @@ useEventListener('keydown', (e: KeyboardEvent) => {
 
     <!-- Main Viewport / Email Content Preview -->
     <section class="relative flex flex-1 flex-col items-center justify-between overflow-hidden bg-dark-400">
-      <!-- <div class="flex size-full items-start justify-center overflow-y-auto scrollbar-hidden px-4 pb-28 pt-16 md:px-12">
-        <div class="relative w-full max-w-2xl bg-white p-6 text-black transition-transform duration-200 md:p-8"
-          :style="{ transform: `scale(${zoom / 100})`, transformOrigin: 'top center' }">
-          <div class="overflow-x-auto text-black" v-html="email.contentHtml" />
-        </div>
-      </div> -->
       <ConnectPreviewPanel :id="contentId" :content-html="email.contentHtml" />
 
       <AppFloatingActionToolbar

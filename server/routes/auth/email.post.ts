@@ -14,7 +14,8 @@ export async function sendEmail<T extends keyof EmailTemplateData>(template: T, 
       try {
         await $fetch('/api/interaction/email/send', {
           baseURL: config.public.connectUrl,
-          headers: serviceHeaders('connect', { 'x-org-id': await getOrgSlug(config.private.mhbOrgId) }),
+          // Sign-in codes go out before anyone has an organization, so the platform's own organization sends them.
+          headers: serviceHeaders('connect', { 'x-org-id': DEFAULT_ORG.slug }),
           method: 'POST',
           body: {
             recipientEmail: payloadData.toEmail,

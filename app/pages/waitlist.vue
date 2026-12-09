@@ -56,8 +56,6 @@ const onSubmit = async () => {
     }
   }
 }
-
-// const waitingQueueCount = ref(0)
 const targetDate = new Date('2026-09-15T00:00:00')
 const now = useNow()
 
@@ -104,8 +102,6 @@ const fullFields = [
   { id: 'email', type: 'email', placeholder: 'Email Address' },
   { id: 'company', type: 'text', placeholder: 'Company Name' },
 ] as const
-
-// const avatarGradients = ['from-info-400 to-accent-500', 'from-success-400 to-info-500', 'from-warning-400 to-alert-500', 'from-accent-400 to-accent-600']
 </script>
 
 <template>
@@ -199,15 +195,6 @@ const fullFields = [
           </Form>
         </transition>
       </div>
-
-      <!-- <div class="mt-12 flex items-center gap-4">
-        <div class="flex -space-x-2">
-          <div v-for="gradient in avatarGradients.slice(0, Math.min(avatarGradients.length, waitingQueueCount))"
-            :key="gradient" :class="['size-8 rounded-full border border-dark-400 bg-gradient-to-br', gradient]" />
-        </div>
-        <span class="text-md font-regular text-light-400"> {{ waitingQueueCount }} waiting for release </span>
-      </div>
-      -->
     </main>
   </div>
 </template>

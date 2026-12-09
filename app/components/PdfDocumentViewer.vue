@@ -111,10 +111,6 @@ function fitBy() {
   }
 }
 
-// function rotate() {
-//   viewerState.rotation = (viewerState.rotation + 90) % 360
-// }
-
 function handleComment() {}
 
 async function handleDownload() {

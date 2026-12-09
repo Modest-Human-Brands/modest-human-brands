@@ -44,7 +44,6 @@ onMounted(async () => {
     }
   } catch (error) {
     console.error('Failed to start viewing:', error)
-    // await navigateTo('/')
   }
 })
 

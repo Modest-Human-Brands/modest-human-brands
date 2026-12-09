@@ -30,9 +30,13 @@ export default async function createSignerSession({ projectSlug, docId, signerEm
   const magicLink = `${config.public.siteUrl}/doc/${projectSlug}/envelope/${docId}?token=${sessionRes.sessionToken}`
 
   try {
+    // The invitation comes from the organization that owns the document, or else its project.
+    const orgSlug = (await getOrgSlug(document.organizationId ?? undefined)) ?? (document.projectId ? await getProjectOrgSlug(document.projectId) : undefined)
+    if (!orgSlug) throw new Error('The document belongs to no organization, so there is nobody to send the invitation from')
+
     await $fetch('/api/interaction/email/send', {
       baseURL: config.public.connectUrl,
-      headers: serviceHeaders('connect', { 'x-org-id': await getOrgSlug(config.private.mhbOrgId) }),
+      headers: serviceHeaders('connect', { 'x-org-id': orgSlug }),
       method: 'POST',
       body: {
         contactId: document.project?.contact?.id,

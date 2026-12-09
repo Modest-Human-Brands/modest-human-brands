@@ -129,7 +129,6 @@ export default defineNuxtConfig({
       llhlsUrl: '',
     },
     private: {
-      mhbOrgId: process.env.ORGANIZATION_ID || '',
       livekitApiKey: process.env.LIVEKIT_API_KEY || '',
       livekitApiSecret: process.env.LIVEKIT_API_SECRET || '',
       notionDbId: process.env.NOTION_DB_ID || '',

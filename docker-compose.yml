@@ -6,7 +6,6 @@ services:
       TZ: ${TZ:-}
       NOTION_API_KEY: ${NOTION_API_KEY:-}
       NUXT_PRIVATE_NOTION_DB_ID: ${NOTION_DB_ID:-}
-      NUXT_PRIVATE_MHB_ORG_ID: ${ORGANIZATION_ID:-}
       NUXT_PUBLIC_LIVEKIT_URL: ${LIVEKIT_URL:-}
       NUXT_PRIVATE_LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-}
       NUXT_PRIVATE_LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
@@ -87,10 +86,11 @@ services:
     environment:
       TZ: ${TZ:-}
       NOTION_API_KEY: ${NOTION_API_KEY:-}
-      NUXT_PRIVATE_SITE_NOTION_DB_ID: ${NOTION_DB_ID:-}
+      NOTION_DB_ID: ${NOTION_DB_ID:-}
+      # Nuxt app secret (at least 32 characters): nuxt-og-image signs OG image URLs with it and answers 500 without it
+      NUXT_APP_SECRET: ${NUXT_APP_SECRET:-}
       NUXT_PUBLIC_SITE_URL: ${NUXT_MWAP_PUBLIC_SITE_URL:-}
       NUXT_MWAP_PRIVATE_API_KEY: ${NUXT_MWAP_PRIVATE_API_KEY:-}
-      NUXT_MWAP_PRIVATE_ORG_NOTION_DB_ID: ${NUXT_MWAP_PRIVATE_ORG_NOTION_DB_ID:-}
       NUXT_MWAP_PRIVATE_SITES_DIR: ${NUXT_MWAP_PRIVATE_SITES_DIR:-./data/sites}
     volumes:
       - mwap-data:/app/data
@@ -111,7 +111,6 @@ services:
   connect-ui:
     build: ../code-connect-app
     environment:
-      ORGANIZATION_ID: ${ORGANIZATION_ID:-}
       VITE_MCONNECT_WEB_API_URL: ${VITE_MCONNECT_WEB_API_URL:-}
       VITE_MCONNECT_WEB_SITE_URL: ${VITE_MCONNECT_WEB_SITE_URL:-}
       VITE_MCONNECT_WEB_USER_ID: ${VITE_MCONNECT_WEB_USER_ID:-}
@@ -335,7 +334,7 @@ services:
     image: ghcr.io/modest-human-brands/mdrive-web:0.0.9
     environment:
       VITE_MDRIVE_WEB_SITE_URL: ${VITE_MDRIVE_WEB_SITE_URL:-}
-      MDRIVE_WEB_API_ORIGIN: http://drive:3000
+      VITE_MDRIVE_WEB_API_URL: ${VITE_MDRIVE_WEB_API_URL:-}
     depends_on:
       drive:
         condition: service_healthy

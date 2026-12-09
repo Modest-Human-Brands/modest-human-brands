@@ -41,7 +41,6 @@ export function useLiveKit() {
         remoteVideoTrack.value = track
       }
       if (track.kind === Track.Kind.Audio) {
-        //  track.attach()
         remoteAudioTrack.value = track
       }
     })

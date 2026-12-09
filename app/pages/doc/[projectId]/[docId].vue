@@ -126,14 +126,6 @@ useEventListener('keydown', (e: KeyboardEvent) => {
             <h2 class="text-xl font-semi-bold tracking-tight text-white">Document Details</h2>
             <p class="mt-0.5 text-sm text-light-500">Properties & signatures</p>
           </div>
-
-          <!-- <div class="flex items-center gap-2">
-            <button
-              class="flex size-9 items-center justify-center rounded-lg bg-dark-500 text-light-400 transition-colors hover:text-white"
-              @click="isDrawerOpen = false">
-              <NuxtIcon name="local:cross" class="text-sm" />
-            </button>
-          </div> -->
         </div>
       </template>
 
