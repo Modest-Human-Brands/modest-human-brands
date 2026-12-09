@@ -1,6 +1,6 @@
 services:
   app:
-    image: ghcr.io/modest-human-brands/modest-human-brands:latest
+    image: ghcr.io/modest-human-brands/modest-human-brands:latest@sha256:20f6c8d5760518fa20c67800cf068a128763193a304a25e91a5a9360f44df236
     env_file:
       - .env
     volumes:
@@ -21,7 +21,7 @@ services:
         window: 120s
 
   wap-ui:
-    image: ghcr.io/modest-human-brands/mconnect-web:latest
+    image: ghcr.io/modest-human-brands/mconnect-web:latest@sha256:751d94eb7040d71532bb24b5d0dde7b0b73cb944cf4b3d2485006d69b6f4e52b
     env_file:
       - .env
     networks:
@@ -34,7 +34,7 @@ services:
         max_attempts: 3
         window: 120s
   wap:
-    image: ghcr.io/modest-human-brands/mwap:latest
+    image: ghcr.io/modest-human-brands/mwap:latest@sha256:4da8ef834e147155ee18eacbd20ea8403f2dfcbf2264dec58d66ed7c0187fefc
     env_file:
       - .env
     volumes:
@@ -55,7 +55,7 @@ services:
         window: 120s
 
   connect-ui:
-    image: ghcr.io/modest-human-brands/mconnect-web:latest
+    image: ghcr.io/modest-human-brands/mconnect-web:latest@sha256:751d94eb7040d71532bb24b5d0dde7b0b73cb944cf4b3d2485006d69b6f4e52b
     env_file:
       - .env
     networks:
@@ -69,7 +69,7 @@ services:
         window: 120s
 
   connect:
-    image: ghcr.io/modest-human-brands/mconnect:latest
+    image: ghcr.io/modest-human-brands/mconnect:latest@sha256:c5a9368c5cd5cbdda5d3def7db37112aad8bcd6ee08c47f43839de6213afd24e
     env_file:
       - .env
     volumes:
@@ -91,7 +91,7 @@ services:
         window: 120s
 
   connect-livekit:
-    image: livekit/livekit-server:latest
+    image: livekit/livekit-server:latest@sha256:25cd902de7cacbd5f1f779f6a6ac1eae20ba8f56b0935934ce6b0ab80d1e3d20
     command: --config /etc/livekit.yaml
     # ports:
     #   - "7881:7881/tcp"
@@ -116,7 +116,7 @@ services:
         window: 120s
 
   connect-livekit-egress:
-    image: livekit/egress:latest
+    image: livekit/egress:latest@sha256:ac244a40268ce1dd1510fbff6eb529609ec68aceff1602343f79be8ca08c355b
     environment:
       - EGRESS_CONFIG_FILE=/etc/egress.yaml
     volumes:
@@ -139,7 +139,7 @@ services:
         window: 120s
 
   connect-livekit-sip:
-    image: livekit/sip:latest
+    image: livekit/sip:latest@sha256:facaa93b14a344eaf5196a6fa09e2f78133c1081f83c2d368682d4fab3875ce8
     ports:
       - '5060:5060/udp'
       - '5060:5060/tcp'
@@ -180,7 +180,7 @@ services:
         window: 120s
 
   doc-ui:
-    image: ghcr.io/modest-human-brands/mdoc-web:latest
+    image: ghcr.io/modest-human-brands/mdoc-web:latest@sha256:ea78400e2e98a1a7a6f2d79e805778dbabb5d729ffd33c08c7447605962c2ef9
     env_file:
       - .env
     networks:
@@ -194,7 +194,7 @@ services:
         window: 120s
 
   doc:
-    image: ghcr.io/modest-human-brands/mdoc:latest
+    image: ghcr.io/modest-human-brands/mdoc:latest@sha256:3db021c2a3779ac77298272be0cb5b9f418febb1fe096b9793949b8ba9ebe392
     env_file:
       - .env
     volumes:
@@ -216,7 +216,7 @@ services:
         window: 120s
 
   design:
-    image: ghcr.io/modest-human-brands/mdesign:latest
+    image: ghcr.io/modest-human-brands/mdesign:latest@sha256:07188c8928c60cade75f05809982cce4493d5d8c8e8cff1a199b4cdf100c2d84
     env_file:
       - .env
     networks:
@@ -230,7 +230,7 @@ services:
         window: 120s
 
   drive:
-    image: ghcr.io/modest-human-brands/mdrive:latest
+    image: ghcr.io/modest-human-brands/mdrive:latest@sha256:c5c5555f5da127bb19a3b784538276a8b9524fdcc97751dadef39066f150eeb4
     env_file:
       - .env
     volumes:
@@ -252,7 +252,7 @@ services:
         window: 120s
 
   media:
-    image: ghcr.io/modest-human-brands/mmedia:latest
+    image: ghcr.io/modest-human-brands/mmedia:latest@sha256:40748ee21cec725e0b940c5d1f39fb1b7acc61d4fa5e18a465a5b9a77afa4c87
     env_file:
       - .env
     volumes:
