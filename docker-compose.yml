@@ -55,7 +55,7 @@ services:
       - 5101:8080
 
   livekit:
-    image: livekit/livekit-server:latest
+    image: livekit/livekit-server:latest@sha256:d5156d09b1053fd51a11d4cb568031185813044ea6a93a19363705fa270b1b3c
     command: --config /etc/livekit.yaml
     # ports:
     #   - "7881:7881/tcp"
@@ -72,7 +72,7 @@ services:
         max_attempts: 3
 
   livekit-egress:
-    image: livekit/egress:latest
+    image: livekit/egress:latest@sha256:3d8094b76705887c544ebbfa322524570e4a20a9aec1d44373c8d2147bee1985
     environment:
       - EGRESS_CONFIG_FILE=/etc/egress.yaml
     volumes:
@@ -88,7 +88,7 @@ services:
         max_attempts: 3
 
   livekit-sip:
-    image: livekit/sip:latest
+    image: livekit/sip:latest@sha256:ef2433f46269281faba544e7d32a1ac48e0384781a0ae413ab12fd4b5504e423
     ports:
       - '5060:5060/udp'
       - '5060:5060/tcp'
@@ -105,7 +105,7 @@ services:
         max_attempts: 3
 
   livekit-redis:
-    image: redis:8-alpine
+    image: redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
     deploy:
       replicas: 1
       restart_policy:
@@ -129,7 +129,7 @@ services:
       - 3003:3000
 
   drive:
-    image: ghcr.io/modest-human-brands/mdrive:latest
+    image: ghcr.io/modest-human-brands/mdrive:latest@sha256:d77697c735192e8c7a9b4e2757403ac1df480861ec89c1eb51fd42f36912bc5b
     env_file:
       - .env
     volumes:
@@ -144,7 +144,7 @@ services:
       - 3004:3000
 
   media:
-    image: ghcr.io/modest-human-brands/mmedia:latest
+    image: ghcr.io/modest-human-brands/mmedia:latest@sha256:5ee2b98569f746f3dccef3cbb17c254d436552d4748f52c6f7fc214442ac6f51
     env_file:
       - .env
     volumes:
